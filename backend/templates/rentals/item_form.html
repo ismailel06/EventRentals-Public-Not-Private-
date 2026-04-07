@@ -1,0 +1,598 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit {{ item.title }}{% else %}Post a New Item{% endif %} — EventRentals{% endblock %}
+
+{% block content %}
+
+{% if request.user.verification_status == 'APPROVED' %}
+
+<!-- ░░░ VERIFIED — Show the form ░░░ -->
+<div class="item-form-page">
+
+  <!-- Page Header -->
+  <div class="item-form-header animate-in">
+    <div class="item-form-header-icon">
+      {% if is_edit %}✏️{% else %}📋{% endif %}
+    </div>
+    <div>
+      <h1 class="item-form-title">
+        {% if is_edit %}Edit Listing{% else %}List a New Item{% endif %}
+      </h1>
+      <p class="item-form-subtitle">
+        {% if is_edit %}Update your listing details below.
+        {% else %}Fill in the details and your item will be live immediately.{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="item-form-card animate-in animate-delay-1">
+    <form method="post" enctype="multipart/form-data" id="item-form" novalidate>
+      {% csrf_token %}
+
+      <!-- ── Section 1: Basic Info ── -->
+      <div class="if-section">
+        <div class="if-section-label">
+          <span>📝</span> Basic Information
+        </div>
+
+        <div class="if-grid">
+
+          <!-- Title (full width) -->
+          <div class="if-field if-field-full">
+            <label class="if-label" for="{{ form.title.id_for_label }}">Item Title</label>
+            <div class="if-input-group">
+              <span class="if-icon if-icon-blue">🏷️</span>
+              {{ form.title }}
+            </div>
+            {% for error in form.title.errors %}<p class="if-error">⚠ {{ error }}</p>{% endfor %}
+          </div>
+
+          <!-- Category -->
+          <div class="if-field">
+            <label class="if-label" for="{{ form.category.id_for_label }}">Category</label>
+            <div class="if-input-group">
+              <span class="if-icon if-icon-violet">📂</span>
+              {{ form.category }}
+            </div>
+            {% for error in form.category.errors %}<p class="if-error">⚠ {{ error }}</p>{% endfor %}
+          </div>
+
+          <!-- Price per day -->
+          <div class="if-field">
+            <label class="if-label" for="{{ form.price_per_day.id_for_label }}">Price per Day</label>
+            <div class="if-input-group">
+              <span class="if-icon if-icon-green" style="font-size:1.1rem;font-weight:800;">$</span>
+              {{ form.price_per_day }}
+            </div>
+            {% for error in form.price_per_day.errors %}<p class="if-error">⚠ {{ error }}</p>{% endfor %}
+          </div>
+
+          <!-- Description (full width) -->
+          <div class="if-field if-field-full">
+            <label class="if-label" for="{{ form.description.id_for_label }}">Description</label>
+            <div class="if-textarea-wrap">
+              <span class="if-textarea-icon">📄</span>
+              {{ form.description }}
+            </div>
+            {% for error in form.description.errors %}<p class="if-error">⚠ {{ error }}</p>{% endfor %}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Section 2: Images ── -->
+      <div class="if-section">
+        <div class="if-section-label">
+          <span>🖼️</span> {% if is_edit %}Update Images{% else %}Upload Images{% endif %}
+        </div>
+
+        <label class="if-dropzone" for="images" id="if-dropzone-label">
+          <div class="if-dropzone-icon">📸</div>
+          <div class="if-dropzone-title">Drag & drop photos here</div>
+          <div class="if-dropzone-sub">JPG, PNG or WEBP · Multiple files allowed</div>
+          <span class="if-dropzone-btn">📁 Choose Photos</span>
+          <input type="file" name="images" id="images" multiple accept="image/*"
+                 style="position:absolute;inset:0;opacity:0;cursor:pointer;"
+                 onchange="previewImages(this)">
+        </label>
+
+        <!-- Live preview thumbnails -->
+        <div class="if-preview-strip" id="new-preview-strip" style="display:none;"></div>
+
+        {% if is_edit and item.images.all %}
+        <div class="if-existing-images">
+          <div class="if-existing-label">Current Photos</div>
+          <div class="if-existing-grid">
+            {% for img in item.images.all %}
+            <div class="if-existing-thumb">
+              <img src="{{ img.image.url }}" alt="Item image">
+            </div>
+            {% endfor %}
+          </div>
+          <p class="if-existing-note">New uploads will be added to the existing collection.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Section 3: Availability toggle ── -->
+      <div class="if-section if-section-row">
+        <div>
+          <div class="if-section-label" style="margin-bottom:0.25rem;">
+            <span>🟢</span> Listing Availability
+          </div>
+          <p class="if-toggle-desc">Active listings are visible to renters on the platform.</p>
+        </div>
+        <label class="if-toggle-label">
+          {{ form.is_active }}
+          <span class="if-toggle-track">
+            <span class="if-toggle-thumb"></span>
+          </span>
+          <span class="if-toggle-text">Active</span>
+        </label>
+      </div>
+
+      <!-- ── Form Actions ── -->
+      <div class="if-actions">
+        <button type="submit" class="btn btn-primary if-submit-btn">
+          {% if is_edit %}💾 Save Changes{% else %}🚀 Publish Listing{% endif %}
+        </button>
+        <a href="{% url 'owner_dashboard' %}" class="btn btn-outline if-cancel-btn">Cancel</a>
+
+        {% if is_edit %}
+        <a href="{% url 'delete_item' item.pk %}" class="if-delete-link">
+          🗑️ Delete listing permanently
+        </a>
+        {% endif %}
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+{% else %}
+
+<!-- ░░░ UNVERIFIED — Blocked state ░░░ -->
+<div class="if-blocked animate-in">
+  <div class="if-blocked-inner">
+    <div class="if-blocked-icon">🛡️</div>
+    <h2 class="if-blocked-title">Identity Verification Required</h2>
+    <p class="if-blocked-text">
+      To keep our marketplace safe, all owners must verify their identity before listing items.
+      Upload a valid government ID in your profile and our team will review it shortly.
+    </p>
+    <div class="if-blocked-actions">
+      <a href="{% url 'profile' %}" class="btn btn-primary">Verify Identity Now</a>
+      <a href="{% url 'owner_dashboard' %}" class="btn btn-outline">Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+
+<!-- ── Image preview script ── -->
+<script>
+function previewImages(input) {
+  const strip = document.getElementById('new-preview-strip');
+  strip.innerHTML = '';
+  if (!input.files.length) { strip.style.display = 'none'; return; }
+  strip.style.display = 'flex';
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const div = document.createElement('div');
+      div.className = 'if-preview-thumb';
+      div.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+      strip.appendChild(div);
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('if-dropzone-label').classList.add('if-dropzone-selected');
+}
+</script>
+
+<style>
+/* ================================================
+   ADD / EDIT ITEM FORM — Premium Scoped Styles
+   ================================================ */
+
+.item-form-page {
+  max-width: 860px;
+  margin: 2rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* ── Header ── */
+.item-form-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.item-form-header-icon {
+  width: 60px; height: 60px;
+  border-radius: var(--radius-xl);
+  background: var(--primary-gradient);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.75rem;
+  box-shadow: 0 6px 20px rgba(30,58,138,0.28);
+  flex-shrink: 0;
+}
+.item-form-title {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  margin: 0;
+}
+.item-form-subtitle {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  margin-top: 0.25rem;
+}
+
+/* ── Form Card ── */
+.item-form-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* ── Sections ── */
+.if-section {
+  padding: 2rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.if-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.if-section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* ── Two column grid ── */
+.if-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.if-field-full { grid-column: 1 / -1; }
+
+/* ── Field ── */
+.if-field { display: flex; flex-direction: column; }
+.if-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+.if-error {
+  color: var(--danger);
+  font-size: 0.75rem;
+  margin-top: 0.375rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ── Icon input group ── */
+.if-input-group {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.if-input-group:focus-within {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3.5px rgba(59,130,246,0.13);
+}
+.if-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  flex-shrink: 0;
+  font-size: 1rem;
+  border-right: 1.5px solid var(--border-color);
+  transition: background 0.15s;
+}
+.if-icon-blue   { background: linear-gradient(135deg,#eff6ff,#dbeafe); color:#2563eb; }
+.if-icon-violet { background: linear-gradient(135deg,#f5f3ff,#ede9fe); color:#7c3aed; }
+.if-icon-green  { background: linear-gradient(135deg,#f0fdf4,#dcfce7); color:#16a34a; }
+
+.if-input-group:focus-within .if-icon {
+  border-right-color: var(--primary-light);
+}
+
+.if-input-group input,
+.if-input-group select,
+.if-input-group .form-control {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.8125rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--text-main);
+  background: transparent;
+  margin: 0;
+  font-family: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Select arrow inside group */
+.if-input-group select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+/* ── Textarea wrap ── */
+.if-textarea-wrap {
+  display: flex;
+  align-items: flex-start;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.if-textarea-wrap:focus-within {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3.5px rgba(59,130,246,0.13);
+}
+.if-textarea-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  padding-top: 0.9rem;
+  flex-shrink: 0;
+  font-size: 1rem;
+  border-right: 1.5px solid var(--border-color);
+  background: linear-gradient(135deg,#fff7ed,#ffedd5);
+  color: #c2410c;
+  align-self: stretch;
+}
+.if-textarea-wrap textarea,
+.if-textarea-wrap .form-control {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.8125rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--text-main);
+  background: transparent;
+  margin: 0;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.6;
+}
+
+/* ── Image dropzone ── */
+.if-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1.5rem;
+  border: 2.5px dashed var(--border-color);
+  border-radius: var(--radius-xl);
+  background: var(--bg-color);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+  position: relative;
+}
+.if-dropzone:hover,
+.if-dropzone-selected {
+  border-color: var(--primary-light);
+  background: rgba(59,130,246,0.04);
+  box-shadow: 0 4px 20px rgba(59,130,246,0.08);
+}
+.if-dropzone-icon  { font-size: 3rem; line-height: 1; filter: drop-shadow(0 3px 8px rgba(59,130,246,0.2)); }
+.if-dropzone-title { font-size: 1.0625rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem; }
+.if-dropzone-sub   { font-size: 0.8125rem; color: var(--text-muted); }
+.if-dropzone-btn {
+  margin-top: 0.75rem;
+  padding: 0.55rem 1.75rem;
+  background: var(--primary-gradient);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  box-shadow: 0 2px 10px rgba(30,58,138,0.25);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.if-dropzone:hover .if-dropzone-btn { opacity: 0.88; transform: translateY(-1px); }
+
+/* Preview strip (new uploads) */
+.if-preview-strip {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.if-preview-thumb {
+  width: 80px; height: 80px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid var(--primary-light);
+  box-shadow: var(--shadow-sm);
+  animation: fadeInUp 0.3s ease;
+}
+.if-preview-thumb img { width:100%; height:100%; object-fit:cover; }
+
+/* Existing images */
+.if-existing-images { margin-top: 1.25rem; }
+.if-existing-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+.if-existing-grid { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.if-existing-thumb {
+  width: 80px; height: 80px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid var(--border-color);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.if-existing-thumb:hover { border-color: var(--primary-light); box-shadow: var(--shadow-md); }
+.if-existing-thumb img { width:100%; height:100%; object-fit:cover; }
+.if-existing-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.625rem;
+  font-style: italic;
+}
+
+/* ── Toggle switch ── */
+.if-toggle-desc {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+.if-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+.if-toggle-label input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0; height: 0;
+}
+.if-toggle-track {
+  position: relative;
+  display: block;
+  width: 52px; height: 28px;
+  background: var(--border-color);
+  border-radius: 14px;
+  transition: background 0.22s;
+}
+.if-toggle-label input:checked ~ .if-toggle-track {
+  background: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.18);
+}
+.if-toggle-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+}
+.if-toggle-label input:checked ~ .if-toggle-track .if-toggle-thumb {
+  transform: translateX(24px);
+}
+.if-toggle-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* ── Actions ── */
+.if-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.5rem 2rem;
+  background: var(--bg-color);
+  border-top: 1px solid var(--border-color);
+}
+.if-submit-btn { padding: 0.875rem 2.5rem; font-size: 1rem; font-weight: 700; }
+.if-cancel-btn { padding: 0.875rem 1.75rem; font-size: 1rem; }
+.if-delete-link {
+  margin-left: auto;
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: opacity 0.15s;
+  text-decoration: none;
+}
+.if-delete-link:hover { opacity: 0.75; color: var(--danger); }
+
+/* ── Blocked state ── */
+.if-blocked {
+  max-width: 540px;
+  margin: 4rem auto;
+}
+.if-blocked-inner {
+  background: linear-gradient(135deg, #fffcf0, #fff7e0);
+  border: 2px dashed #fcd34d;
+  border-radius: var(--radius-xl);
+  padding: 3rem 2.5rem;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(245,158,11,0.1);
+}
+.if-blocked-icon { font-size: 4rem; margin-bottom: 1.25rem; }
+.if-blocked-title { font-size: 1.5rem; font-weight: 800; color: #92400e; margin-bottom: 1rem; }
+.if-blocked-text {
+  color: #b45309;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.if-blocked-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.if-blocked-actions .btn-primary { background: linear-gradient(135deg,#d97706,#f59e0b); }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .if-grid { grid-template-columns: 1fr; }
+  .item-form-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .if-section { padding: 1.5rem; }
+  .if-actions { flex-direction: column; }
+  .if-submit-btn, .if-cancel-btn { width: 100%; justify-content: center; }
+  .if-delete-link { margin-left: 0; }
+}
+</style>
+
+{% endblock %}

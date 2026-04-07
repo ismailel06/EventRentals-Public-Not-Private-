@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}EventRentals — Rent Premium Event Materials from Trusted Owners{% endblock %}
+
+{% block main_attrs %}{% endblock %}
+
+{% block hero %}
+<!-- ========== HERO SECTION ========== -->
+<section class="hero" id="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">🎉 Trusted P2P Rentals</div>
+            <h1>
+                Find the Perfect Materials for
+                <span class="text-accent">Your Event</span>
+            </h1>
+            <p class="hero-subtitle">
+                Rent high-quality tents, chairs, tables, decorations and more from verified owners in your area. Save money, reduce waste, celebrate better.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'browse' %}" class="btn btn-white btn-lg">Browse All Items</a>
+                {% if request.user.is_authenticated %}
+                    {% if request.user.role == 'OWNER' %}
+                        <a href="{% url 'owner_dashboard' %}" class="btn btn-outline btn-lg" style="border-color: rgba(255,255,255,0.4); color: #fff;">Go to Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'profile' %}" class="btn btn-outline btn-lg" style="border-color: rgba(255,255,255,0.4); color: #fff;">Become an Owner</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'signup' %}" class="btn btn-outline btn-lg" style="border-color: rgba(255,255,255,0.4); color: #fff;">Become an Owner</a>
+                {% endif %}
+            </div>
+
+            <form action="{% url 'browse' %}" method="get" class="hero-search">
+                <input type="text" name="q" class="form-control" placeholder="Search for tents, tables, chairs…">
+                <button type="submit" class="btn btn-primary btn-lg">🔍 Search</button>
+            </form>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ total_items }}+</span>
+                    <span class="hero-stat-label">Items Available</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ total_owners }}+</span>
+                    <span class="hero-stat-label">Verified Owners</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">{{ total_categories }}</span>
+                    <span class="hero-stat-label">Categories</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<!-- ========== HOW IT WORKS ========== -->
+<section class="section" id="how-it-works">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-label">⚡ Simple Process</div>
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">
+                Renting event materials has never been easier. Four simple steps to your perfect event.
+            </p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card animate-in animate-delay-1">
+                <div class="step-number">1</div>
+                <h3>Browse & Search</h3>
+                <p>Explore our wide catalog of event materials by category or keyword search.</p>
+            </div>
+            <div class="step-card animate-in animate-delay-2">
+                <div class="step-number">2</div>
+                <h3>Request Booking</h3>
+                <p>Choose your desired dates and submit a booking request to the owner.</p>
+            </div>
+            <div class="step-card animate-in animate-delay-3">
+                <div class="step-number">3</div>
+                <h3>Get Confirmed</h3>
+                <p>The owner reviews your request and confirms the availability of the item.</p>
+            </div>
+            <div class="step-card animate-in animate-delay-4">
+                <div class="step-number">4</div>
+                <h3>Enjoy Your Event</h3>
+                <p>Pick up or receive the materials and make your event unforgettable!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== CATEGORIES ========== -->
+<section class="section section-gray" id="categories">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-label">📂 Categories</div>
+            <h2 class="section-title">Browse by Category</h2>
+            <p class="section-subtitle">
+                Find exactly what you need for your event. Everything organized for easy browsing.
+            </p>
+        </div>
+
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{% url 'browse' %}?category={{ cat.pk }}" class="category-card animate-in" style="animation-delay: {{ forloop.counter0 }}00ms;">
+                <div class="category-card-icon">
+                    <span>{{ cat.icon }}</span>
+                </div>
+                <h3>{{ cat.name }}</h3>
+                <span class="item-count">{{ cat.item_count }} item{{ cat.item_count|pluralize }}</span>
+            </a>
+            {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-state-icon">📂</div>
+                <h3>No categories yet</h3>
+                <p>Categories will appear here once the admin adds them.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========== WHY CHOOSE US ========== -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-label">✨ Why EventRentals</div>
+            <h2 class="section-title">Why Choose Our Platform</h2>
+            <p class="section-subtitle">
+                We're building the most trusted marketplace for event material rentals.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card animate-in animate-delay-1">
+                <div class="feature-icon">🛡️</div>
+                <h3>Verified Owners</h3>
+                <p>Every owner goes through our ID verification process, so you can rent with complete confidence.</p>
+            </div>
+            <div class="feature-card animate-in animate-delay-2">
+                <div class="feature-icon">💰</div>
+                <h3>Best Value</h3>
+                <p>Rent directly from owners at competitive prices. Save up to 60% compared to traditional rental companies.</p>
+            </div>
+            <div class="feature-card animate-in animate-delay-3">
+                <div class="feature-icon">⭐</div>
+                <h3>Reviews & Ratings</h3>
+                <p>Real reviews from real renters help you make informed decisions about every listing.</p>
+            </div>
+            <div class="feature-card animate-in animate-delay-1">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure Bookings</h3>
+                <p>Our booking system ensures both renters and owners are protected throughout the process.</p>
+            </div>
+            <div class="feature-card animate-in animate-delay-2">
+                <div class="feature-icon">💬</div>
+                <h3>Direct Messaging</h3>
+                <p>Communicate directly with owners to discuss details, delivery, and any special requirements.</p>
+            </div>
+            <div class="feature-card animate-in animate-delay-3">
+                <div class="feature-icon">🌍</div>
+                <h3>Eco-Friendly</h3>
+                <p>By renting instead of buying, you're helping reduce waste and supporting a circular economy.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FEATURED ITEMS ========== -->
+{% if featured_items %}
+<section class="section section-gray" id="featured">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-label">🔥 Popular</div>
+            <h2 class="section-title">Featured Listings</h2>
+            <p class="section-subtitle">
+                Check out some of the most popular items available right now.
+            </p>
+        </div>
+
+        <div class="items-grid">
+            {% for item in featured_items %}
+            <a href="{% url 'item_detail' item.pk %}" class="item-card animate-in" style="animation-delay: {{ forloop.counter0 }}00ms;">
+                <div class="item-card-image-wrapper">
+                    {% if item.images.first %}
+                        <img class="item-card-image" src="{{ item.images.first.image.url }}" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="item-card-no-image">📷 No Image</div>
+                    {% endif %}
+                    {% if item.category %}
+                    <span class="item-card-badge">{{ item.category.name }}</span>
+                    {% endif %}
+                </div>
+                <div class="item-card-body">
+                    <div class="item-card-category">{{ item.category.name|default:"Uncategorized" }}</div>
+                    <h3 class="item-card-title">{{ item.title }}</h3>
+                    <p class="item-card-desc">{{ item.description|truncatewords:15 }}</p>
+                    <div class="item-card-footer">
+                        <span class="item-card-price">${{ item.price_per_day }} <span>/day</span></span>
+                        <span class="item-card-owner">👤 {{ item.owner.username }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem;">
+            <a href="{% url 'browse' %}" class="btn btn-primary btn-lg">View All Items →</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ========== CTA SECTION ========== -->
+<section class="cta-section">
+    <div class="container">
+        <h2>Ready to Make Your Event Unforgettable?</h2>
+        <p>Join thousands of happy renters and owners on EventRentals today.</p>
+        <div class="cta-actions">
+            <a href="{% url 'browse' %}" class="btn btn-white btn-lg">Start Browsing</a>
+            <a href="{% url 'signup' %}" class="btn btn-outline btn-lg" style="border-color: rgba(255,255,255,0.4); color: #fff;">Create Account</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

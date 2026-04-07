@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Inbox — EventRentals{% endblock %}
+
+{% block content %}
+<div style="margin-top: 1rem;">
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+      <h1 style="margin-bottom: 0.25rem; font-size: 1.875rem; font-weight: 800; letter-spacing: -0.02em;">💬 Inbox</h1>
+      <p style="color: var(--text-muted); margin: 0; font-size: 0.9375rem;">
+        Your conversations with renters and owners.
+        {% if unread_messages_count > 0 %}
+          <span style="color: var(--primary-light); font-weight: 600;">{{ unread_messages_count }} unread</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="inbox-list">
+    {% for entry in thread_list %}
+    <a href="{% url 'thread_detail' entry.thread.pk %}"
+       class="inbox-thread {% if entry.has_unread %}inbox-thread-unread{% endif %}">
+
+      <!-- Avatar -->
+      <div class="inbox-avatar" style="position: relative; flex-shrink: 0;">
+        {{ entry.other_user.username|first|upper }}
+        {% if entry.has_unread %}
+          <!-- Online-style dot -->
+          <span style="
+            position: absolute; bottom: 1px; right: 1px;
+            width: 11px; height: 11px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            border: 2px solid #fff;
+            display: block;
+          "></span>
+        {% endif %}
+      </div>
+
+      <!-- Thread body -->
+      <div class="inbox-thread-body" style="flex: 1; min-width: 0;">
+        <div class="inbox-thread-header">
+          <span class="inbox-thread-name">{{ entry.other_user.username }}</span>
+          {% if entry.last_message %}
+            <span class="inbox-thread-time">{{ entry.last_message.timestamp|timesince }} ago</span>
+          {% endif %}
+        </div>
+
+        {% if entry.thread.item %}
+          <div class="inbox-thread-item">📦 {{ entry.thread.item.title }}</div>
+        {% endif %}
+
+        <div class="inbox-thread-preview">
+          {% if entry.last_message %}
+            {% if entry.last_message.sender == request.user %}
+              <span style="color: var(--text-muted); font-weight: 400;">You: </span>
+            {% endif %}
+            {{ entry.last_message.body_text|truncatewords:15 }}
+          {% else %}
+            <em>No messages yet — start the conversation!</em>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Arrow / unread indicator -->
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; flex-shrink: 0; padding-left: 0.5rem;">
+        {% if entry.has_unread %}
+          <span style="
+            width: 10px; height: 10px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            display: block;
+          "></span>
+        {% endif %}
+        <div class="inbox-thread-arrow">→</div>
+      </div>
+
+    </a>
+    {% empty %}
+    <div class="empty-state" style="padding: 4rem 2rem;">
+      <div class="empty-state-icon">💬</div>
+      <h3>No conversations yet</h3>
+      <p>When you contact an owner or a renter contacts you, conversations will appear here.</p>
+      <a href="{% url 'browse' %}" class="btn btn-primary" style="margin-top: 1.5rem;">Browse Items</a>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

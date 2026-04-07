@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - {{ booking.item.title }} - EventRentals{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 3rem auto;">
+    <h1 style="margin-bottom: 2rem;">💳 Checkout</h1>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <!-- Order Summary -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Order Summary</h3>
+            <div style="display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem;">
+                {% if booking.item.images.first %}
+                    <img src="{{ booking.item.images.first.image.url }}" alt="item" style="width: 80px; height: 80px; object-fit: cover; border-radius: var(--radius-sm);">
+                {% else %}
+                    <div style="width: 80px; height: 80px; background: var(--bg-color); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">📷</div>
+                {% endif %}
+                <div>
+                    <h4 style="margin: 0 0 0.25rem 0;">{{ booking.item.title }}</h4>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">Category: {{ booking.item.category.name|default:"Uncategorized" }}</p>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">Owner: {{ booking.item.owner.username }}</p>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-muted);">Dates</span>
+                    <span>{{ booking.start_date }} to {{ booking.end_date }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-muted);">Rate</span>
+                    <span>${{ booking.item.price_per_day }} / day</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 1.25rem; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 0.5rem;">
+                    <span>Total Amount</span>
+                    <span style="color: var(--primary);">${{ booking.total_price }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Payment Details</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem;">
+                Enter your payment information to complete the booking. (Simulated Payment)
+            </p>
+            
+            <form method="post" action="{% url 'process_payment' booking.pk %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="card_name">Name on Card</label>
+                    <input type="text" class="form-control" id="card_name" placeholder="John Doe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="card_number">Card Number</label>
+                    <input type="text" class="form-control" id="card_number" placeholder="XXXX XXXX XXXX XXXX" required>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="expiry">Expiry (MM/YY)</label>
+                        <input type="text" class="form-control" id="expiry" placeholder="MM/YY" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="cvc">CVC</label>
+                        <input type="text" class="form-control" id="cvc" placeholder="CVC" required>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.125rem; padding: 0.75rem;">
+                        💳 Pay ${{ booking.total_price }}
+                    </button>
+                    <p style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+                        Payments are securely processed. Your card will be charged immediately.
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

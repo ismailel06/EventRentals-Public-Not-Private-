@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if selected_category %}{{ selected_category.name }} — {% endif %}
+    {% if query %}Search: {{ query }} — {% endif %}
+    Browse Items — EventRentals
+{% endblock %}
+
+{% block content %}
+<div class="browse-page">
+    <!-- Page Header -->
+    <div class="browse-header">
+        {% if selected_category %}
+            <h1>{{ selected_category.icon }} {{ selected_category.name }}</h1>
+            <p>{{ selected_category.description|default:"Browse all items in this category." }}</p>
+        {% elif query %}
+            <h1>Search results for "{{ query }}"</h1>
+            <p>Showing listings matching your search.</p>
+        {% else %}
+            <h1>Browse All Items</h1>
+            <p>Explore our full catalog of event materials available for rent.</p>
+        {% endif %}
+    </div>
+
+    <div class="browse-layout">
+        <!-- Sidebar / Filters -->
+        <aside class="browse-sidebar">
+            <div class="filter-panel">
+                <h3>🔍 Filter</h3>
+
+                <!-- Search -->
+                <div class="filter-group">
+                    <label>Search</label>
+                    <form method="get" action="{% url 'browse' %}">
+                        {% if selected_category %}
+                            <input type="hidden" name="category" value="{{ selected_category.pk }}">
+                        {% endif %}
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search items…" style="font-size: 0.875rem; padding: 0.5rem 0.75rem;">
+                            <button type="submit" class="btn btn-primary btn-sm">Go</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Categories -->
+                <div class="filter-group">
+                    <label>Categories</label>
+                    <ul class="filter-categories-list">
+                        <li>
+                            <a href="{% url 'browse' %}{% if query %}?q={{ query }}{% endif %}" {% if not selected_category %}class="active"{% endif %}>
+                                All Items
+                                <span class="filter-count">{{ total_results }}</span>
+                            </a>
+                        </li>
+                        {% for cat in categories %}
+                        <li>
+                            <a href="{% url 'browse' %}?category={{ cat.pk }}{% if query %}&q={{ query }}{% endif %}" {% if selected_category.pk == cat.pk %}class="active"{% endif %}>
+                                {{ cat.icon }} {{ cat.name }}
+                                <span class="filter-count">{{ cat.item_count }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Results -->
+        <div>
+            <!-- Results info bar -->
+            <div class="results-info">
+                <span class="results-count">
+                    Showing <strong>{{ total_results }}</strong> item{{ total_results|pluralize }}
+                    {% if selected_category %} in <strong>{{ selected_category.name }}</strong>{% endif %}
+                    {% if query %} for "<strong>{{ query }}</strong>"{% endif %}
+                </span>
+                {% if selected_category or query %}
+                    <a href="{% url 'browse' %}" class="btn btn-outline btn-sm">Clear Filters</a>
+                {% endif %}
+            </div>
+
+            <!-- Items Grid -->
+            <div class="items-grid">
+                {% for item in items %}
+                <a href="{% url 'item_detail' item.pk %}" class="item-card animate-in" style="animation-delay: {{ forloop.counter0 }}00ms;">
+                    <div class="item-card-image-wrapper">
+                        {% if item.images.first %}
+                            <img class="item-card-image" src="{{ item.images.first.image.url }}" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="item-card-no-image">📷 No Image</div>
+                        {% endif %}
+                        {% if item.category %}
+                        <span class="item-card-badge">{{ item.category.name }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="item-card-body">
+                        <div class="item-card-category">{{ item.category.name|default:"Uncategorized" }}</div>
+                        <h3 class="item-card-title">{{ item.title }}</h3>
+                        <p class="item-card-desc">{{ item.description|truncatewords:15 }}</p>
+                        <div class="item-card-footer">
+                            <span class="item-card-price">${{ item.price_per_day }} <span>/day</span></span>
+                            <span class="item-card-owner">👤 {{ item.owner.username }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <h3>No items found</h3>
+                    <p>
+                        {% if query %}
+                            No results match "{{ query }}". Try a different search term.
+                        {% elif selected_category %}
+                            No items available in this category yet. Check back later!
+                        {% else %}
+                            No items are currently listed for rent. Check back soon!
+                        {% endif %}
+                    </p>
+                    {% if query or selected_category %}
+                    <a href="{% url 'browse' %}" class="btn btn-primary" style="margin-top: 1.5rem;">Browse All Items</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }} — EventRentals{% endblock %}
+
+{% block content %}
+<div
+    style="display: flex; flex-direction: column; gap: 3rem; margin-top: 1rem; max-width: 1200px; margin-left: auto; margin-right: auto; padding-bottom: 5rem;">
+
+    <!-- Top Section: Image & Basic Info -->
+    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3rem;">
+
+        <!-- Image display -->
+        <div
+            style="background: white; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+            {% if item.images.first %}
+            <div
+                style="width: 100%; height: 480px; background: #f9fafb; display: flex; align-items: center; justify-content: center; position: relative;">
+                <img src="{{ item.images.first.image.url }}" alt="{{ item.title }}"
+                    style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <div
+                style="display:flex; gap:0.75rem; overflow-x: auto; padding: 1.25rem; border-top: 1px solid var(--border-color); background: #fff;">
+                {% for img in item.images.all %}
+                <div
+                    style="width: 80px; height: 80px; flex-shrink: 0; border-radius: var(--radius-md); overflow: hidden; border: 2px solid var(--border-color); cursor: pointer; transition: transform 0.2s;">
+                    <img src="{{ img.image.url }}" alt="thumbnail"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div
+                style="width: 100%; height: 480px; background: linear-gradient(135deg, #f3f4f6, #e5e7eb); display:flex; align-items:center; justify-content:center; color: var(--text-muted); font-size: 1.25rem; flex-direction: column; gap: 1rem;">
+                <span style="font-size: 4rem; opacity: 0.5;">📷</span>
+                <span>No Image Available</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Details & Booking form -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div>
+                <span
+                    style="display: inline-block; background: var(--bg-color); color: var(--primary); padding: 0.375rem 0.75rem; border-radius: var(--radius-full); font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; border: 1px solid var(--border-color);">
+                    {{ item.category.name|default:"Uncategorized" }}
+                </span>
+                <h1
+                    style="font-size: 2.75rem; font-weight: 800; line-height: 1.1; margin-bottom: 0.75rem; color: #111827;">
+                    {{ item.title }}</h1>
+                <div style="display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 1rem;">
+                    <span style="font-size: 2.25rem; color: var(--primary); font-weight: 800;">${{ item.price_per_day }}</span>
+                    <span style="font-size: 1.125rem; color: var(--text-muted); font-weight: 500;">/ day</span>
+                </div>
+            </div>
+
+            <!-- Owner Details Card -->
+            <div
+                style="background: white; border-radius: var(--radius-lg); border: 1px solid var(--border-color); padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div
+                        style="width: 48px; height: 48px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); font-size: 1.25rem; border: 1px solid var(--border-color);">
+                        {{ item.owner.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 1rem; color: #111827;">{{ item.owner.username }}</div>
+                        {% if item.owner.verification_status == 'APPROVED' %}
+                        <div
+                            style="display: flex; align-items: center; gap: 0.25rem; color: #059669; font-size: 0.75rem; font-weight: 700;">
+                            <span>✅</span> Verified Owner
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if request.user.is_authenticated and request.user != item.owner %}
+                <a href="{% url 'start_conversation' item.pk %}" class="btn btn-outline btn-sm"
+                    style="font-weight: 700; border-radius: var(--radius-md); padding: 0.5rem 1rem;">💬 Message</a>
+                {% endif %}
+            </div>
+
+            <!-- Booking Card -->
+            <div class="card" style="padding: 2rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
+                <h3
+                    style="margin-bottom: 1.5rem; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="color: var(--primary);">📋</span> Booking Request
+                </h3>
+
+                {% if request.user == item.owner %}
+                <div
+                    style="background: #eff6ff; border-radius: var(--radius-md); padding: 1rem; text-align: center; border: 1px solid #dbeafe;">
+                    <p style="color: #1e40af; font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;">This is your
+                        listing.</p>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <a href="{% url 'edit_item' item.pk %}" class="btn btn-primary btn-sm"
+                            style="flex: 1; font-weight: 700;">✏️ Edit</a>
+                        <a href="{% url 'delete_item' item.pk %}" class="btn btn-sm"
+                            style="flex: 1; background: #ef4444; color: white; border-color: #ef4444; font-weight: 700;">🗑️
+                            Delete</a>
+                    </div>
+                </div>
+                {% elif not request.user.is_authenticated %}
+                <div style="text-align: center;">
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9375rem;">Join us to book
+                        this and many other items for your next event.</p>
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary"
+                        style="width: 100%; font-weight: 700; padding: 0.875rem;">Log In to Book</a>
+                    <p style="margin-top: 1rem; font-size: 0.8125rem;">New here? <a href="{% url 'signup' %}"
+                            style="color: var(--primary); font-weight: 700; text-decoration: underline;">Create an
+                            account</a></p>
+                </div>
+                {% elif request.user.verification_status != 'APPROVED' %}
+                <div
+                    style="background: #fffbeb; border: 2px dashed #fbbf24; border-radius: var(--radius-lg); padding: 1.5rem; text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 1rem;">🛡️</div>
+                    <h4 style="margin-bottom: 0.75rem; color: #92400e; font-weight: 800; font-size: 1.0625rem;">
+                        Verification Required</h4>
+                    <p style="font-size: 0.875rem; color: #b45309; line-height: 1.5; margin-bottom: 1.25rem;">
+                        To ensure platform security, all renters must verify their identity before booking.
+                    </p>
+                    <a href="{% url 'profile' %}" class="btn btn-primary"
+                        style="width: 100%; background: #d97706; border-color: #d97706; font-weight: 700;">Complete
+                        Verification</a>
+                </div>
+                {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="booking-date-grid">
+
+                        <!-- Start Date -->
+                        <div class="bd-field">
+                            <label class="bd-label" for="{{ form.start_date.id_for_label }}">📅 Start Date</label>
+                            <div class="bd-input-group">
+                                <span class="bd-icon bd-icon-green">▶</span>
+                                {{ form.start_date }}
+                            </div>
+                            {% for error in form.start_date.errors %}<p class="bd-error">⚠ {{ error }}</p>{% endfor %}
+                        </div>
+
+                        <!-- End Date -->
+                        <div class="bd-field">
+                            <label class="bd-label" for="{{ form.end_date.id_for_label }}">🏁 End Date</label>
+                            <div class="bd-input-group">
+                                <span class="bd-icon bd-icon-red">■</span>
+                                {{ form.end_date }}
+                            </div>
+                            {% for error in form.end_date.errors %}<p class="bd-error">⚠ {{ error }}</p>{% endfor %}
+                        </div>
+
+                    </div>
+                    <button type="submit" class="btn btn-primary"
+                        style="width:100%; font-size:1.125rem; padding: 1rem; font-weight: 800; border-radius: var(--radius-lg); box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.4);">
+                        🔒 Request to Book
+                    </button>
+                    <p style="text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
+                        The owner will review your request. You won't be charged yet.
+                    </p>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Section: Description -->
+    <div style="margin-top: 0;">
+        <h2
+            style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem; color: #111827; display: flex; align-items: center; gap: 0.75rem;">
+            <span
+                style="background: #f3f4f6; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">📝</span>
+            Listing Description
+        </h2>
+        <div
+            style="line-height: 1.8; color: #374151; font-size: 1.125rem; background: white; padding: 2.5rem; border-radius: var(--radius-xl); border: 1px solid var(--border-color); box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);">
+            {{ item.description|linebreaks }}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+/* ── Booking Date Fields ── */
+.booking-date-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.bd-field { display: flex; flex-direction: column; }
+.bd-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+}
+.bd-input-group {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.bd-input-group:focus-within {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+}
+.bd-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  border-right: 1.5px solid var(--border-color);
+}
+.bd-icon-green { background: linear-gradient(135deg,#f0fdf4,#dcfce7); color:#16a34a; }
+.bd-icon-red   { background: linear-gradient(135deg,#fff1f2,#ffe4e6); color:#dc2626; }
+.bd-input-group:focus-within .bd-icon { border-right-color: var(--primary-light); }
+.bd-input-group input[type="date"],
+.bd-input-group .form-control {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0.75rem 0.625rem;
+  font-size: 0.875rem;
+  color: var(--text-main);
+  background: transparent;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.bd-error { color: var(--danger); font-size: 0.7rem; margin-top: 0.3rem; }
+</style>

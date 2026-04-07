@@ -1,0 +1,54 @@
+under 
+
+backend
+, create a whole application using  django and sqlite for renting events materials and objects 
+
+the user can :
+- create account (requires id verification)
+- login if already signed up
+- publish items 
+- search items
+- rent items
+- send messages
+- leave reviews and rating
+
+the owner can :
+- add / edit / delete listings
+- accept or refuse requests
+- manage bookings
+
+of course the owner should be verified as well
+
+the payment system :
+- process payment
+- send confirmations
+
+Admin can :
+- manage users
+- delete bad content 
+- handle reports
+- monitor system
+
+use the sqlite3 data base to store the necessary data 
+
+integrate all the security features and authentication 
+
+let the user signup with email and password , and must verify his identity card (providing card while registration is highly required)
+
+create a log for the admin  to track all operation , in addition to both user and owner histories 
+
+make a whole functional app, with a beatifaul UI/UX interface and let both users and owner inspect images of the listings
+
+the owner must fill in the material title , description , category and price per day
+
+the owner has the possibility to mark a product as active (listed to rent) or inactive (not available) 
+
+for the payment make it simpler now just checking and validate payment No credit card or payment API needed for the moment (comment the part where we will be implementing the Stripw api)
+
+
+i think that's all , if you have any confusions or need an answer , im here to provide answers 
+
+note that the appliocation is events materials
+
+
+before you move on let hear what did you understand or what are the ponit that are blurry for you
