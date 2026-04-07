@@ -14,8 +14,8 @@ Ensure you have the following installed:
 ### 2. Clone the Repository
 Clone the project and navigate into the `backend` folder where the `manage.py` file is located:
 ```cmd
-git clone <your-repository-url>
-cd <repository-folder>/backend
+git clone https://github.com/ismailel06/EventRental.git
+cd EventRental/backend
 ```
 
 ### 3. Set Up a Virtual Environment 
