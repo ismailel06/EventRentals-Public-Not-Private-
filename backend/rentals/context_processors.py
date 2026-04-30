@@ -3,8 +3,6 @@ from rentals.models import Booking
 
 def notification_counts(request):
     if request.user.is_authenticated:
-        # Count unread messages for the user (where they are participants but NOT the sender)
-        # Actually any message in their threads that is_read=False and sender != request.user
         unread_messages = Message.objects.filter(
             thread__participants=request.user,
             is_read=False

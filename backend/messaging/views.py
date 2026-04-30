@@ -8,7 +8,6 @@ from rentals.models import Item
 
 @login_required
 def inbox_view(request):
-    """List all conversation threads for the logged-in user."""
     threads = (
         Thread.objects
         .filter(participants=request.user)
@@ -21,7 +20,6 @@ def inbox_view(request):
         .select_related('item')
     )
 
-    # Attach helper data for each thread
     thread_list = []
     for thread in threads:
         last_msg = thread.messages.order_by('-timestamp').first()
@@ -39,10 +37,8 @@ def inbox_view(request):
 
 @login_required
 def thread_view(request, pk):
-    """View a single conversation thread and send messages."""
     thread = get_object_or_404(Thread, pk=pk)
 
-    # Security: only participants can view
     if not thread.participants.filter(pk=request.user.pk).exists():
         django_messages.error(request, "You don't have access to this conversation.")
         return redirect('inbox')
@@ -60,7 +56,6 @@ def thread_view(request, pk):
     msgs = thread.messages.order_by('timestamp').select_related('sender')
     other_user = thread.participants.exclude(pk=request.user.pk).first()
 
-    # Mark incoming messages as read
     thread.messages.exclude(sender=request.user).filter(is_read=False).update(is_read=True)
 
     return render(request, 'messaging/thread.html', {
@@ -72,14 +67,12 @@ def thread_view(request, pk):
 
 @login_required
 def start_conversation(request, item_pk):
-    """Start or resume a conversation about a specific item with its owner."""
     item = get_object_or_404(Item, pk=item_pk)
 
     if request.user == item.owner:
         django_messages.error(request, "You cannot message yourself about your own item.")
         return redirect('item_detail', pk=item_pk)
 
-    # Check if a thread already exists between these two users for this item
     existing_thread = (
         Thread.objects
         .filter(item=item)
@@ -91,7 +84,6 @@ def start_conversation(request, item_pk):
     if existing_thread:
         return redirect('thread_detail', pk=existing_thread.pk)
 
-    # Create new thread
     thread = Thread.objects.create(item=item)
     thread.participants.add(request.user, item.owner)
 

@@ -7,7 +7,6 @@ from .forms import ItemForm, BookingForm
 
 
 def home_view(request):
-    """Landing page: hero, featured categories, how it works."""
     categories = Category.objects.annotate(item_count=Count('items', filter=Q(items__is_active=True)))
     featured_items = Item.objects.filter(is_active=True).select_related('category', 'owner').prefetch_related('images')[:6]
     total_items = Item.objects.filter(is_active=True).count()
@@ -25,7 +24,6 @@ def home_view(request):
 
 
 def browse_view(request):
-    """Category browsing page with search and category filtering."""
     query = request.GET.get('q', '')
     category_id = request.GET.get('category', '')
 
@@ -64,7 +62,6 @@ def item_detail(request, pk):
             messages.warning(request, "Please log in to book this item.")
             return redirect('login')
         
-        # Enforcement: User must be approved to book
         if request.user.verification_status != 'APPROVED':
             messages.error(request, "Your account must be verified before you can book items. Please check your profile.")
             return redirect('profile')
@@ -94,7 +91,6 @@ def item_detail(request, pk):
 
 @login_required
 def create_item(request):
-    # Enforcement: Only verified owners can create listings
     if request.user.role != 'OWNER':
         messages.error(request, "Only owners can create listings.")
         return redirect('core_home')
@@ -121,7 +117,6 @@ def create_item(request):
 
 @login_required
 def edit_item(request, pk):
-    """Owner can edit their listing."""
     item = get_object_or_404(Item, pk=pk, owner=request.user)
 
     if request.method == 'POST':
@@ -145,7 +140,6 @@ def edit_item(request, pk):
 
 @login_required
 def delete_item(request, pk):
-    """Owner can delete their listing."""
     item = get_object_or_404(Item, pk=pk, owner=request.user)
 
     if request.method == 'POST':
@@ -164,7 +158,6 @@ def owner_dashboard(request):
     items = Item.objects.filter(owner=request.user).prefetch_related('images')
     bookings = Booking.objects.filter(item__owner=request.user).order_by('-created_at').select_related('item', 'renter')
     
-    # Mark pending bookings as seen by owner
     bookings.filter(status='PENDING', is_seen_by_owner=False).update(is_seen_by_owner=True)
     return render(request, 'rentals/owner_dashboard.html', {'items': items, 'bookings': bookings})
 
@@ -177,7 +170,6 @@ def user_dashboard(request):
 
 @login_required
 def cancel_booking(request, pk):
-    """Renter can cancel their pending booking."""
     booking = get_object_or_404(Booking, pk=pk, renter=request.user)
 
     if booking.status not in ('PENDING', 'ACCEPTED'):

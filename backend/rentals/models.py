@@ -57,7 +57,7 @@ class Booking(models.Model):
 
 class Review(models.Model):
     booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='review')
-    rating = models.PositiveSmallIntegerField() # 1 to 5
+    rating = models.PositiveSmallIntegerField()
     comment = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 

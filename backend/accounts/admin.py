@@ -19,7 +19,6 @@ class CustomUserAdmin(BaseUserAdmin):
     list_per_page = 25
     actions = ['approve_users', 'reject_users']
 
-    # Extend parent readonly_fields rather than replacing them
     readonly_fields = BaseUserAdmin.readonly_fields + (
         'date_joined', 'last_login', 'id_card_preview',
     )
@@ -34,7 +33,6 @@ class CustomUserAdmin(BaseUserAdmin):
         }),
     )
 
-    # ── List column: coloured role pill ──────────────────────────────────
     @admin.display(description='Role', ordering='role')
     def role_badge(self, obj):
         colors = {'OWNER': '#2563eb', 'USER': '#7c3aed'}
@@ -45,7 +43,6 @@ class CustomUserAdmin(BaseUserAdmin):
             color, obj.get_role_display()
         )
 
-    # ── List column: coloured verification pill ───────────────────────────
     @admin.display(description='Verification', ordering='verification_status')
     def status_badge(self, obj):
         configs = {
@@ -60,7 +57,6 @@ class CustomUserAdmin(BaseUserAdmin):
             color, label
         )
 
-    # ── List column: tiny thumbnail + "View" link ─────────────────────────
     @admin.display(description='ID Card')
     def id_card_thumb(self, obj):
         if obj.id_card:
@@ -74,7 +70,6 @@ class CustomUserAdmin(BaseUserAdmin):
             )
         return mark_safe('<span style="color:#9ca3af;font-size:0.75rem;font-style:italic;">Not uploaded</span>')
 
-    # ── Detail page: large preview image ─────────────────────────────────
     @admin.display(description='Preview')
     def id_card_preview(self, obj):
         if obj.id_card:
@@ -89,7 +84,6 @@ class CustomUserAdmin(BaseUserAdmin):
             )
         return mark_safe('<span style="color:#9ca3af;font-style:italic;">No ID card uploaded yet.</span>')
 
-    # ── Bulk admin actions ────────────────────────────────────────────────
     @admin.action(description='✅ Approve selected users')
     def approve_users(self, request, queryset):
         updated = queryset.update(verification_status='APPROVED')

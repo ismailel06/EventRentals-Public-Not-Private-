@@ -3,21 +3,21 @@ env/
 venv/
 .env
 
-# Python
+
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Django database
+
 db.sqlite3
 
-# User-uploaded media
+
 backend/media/
 
-# Virtual environment (User specific)
+
 Location/
 
-# IDEs and Tools
+
 .vscode/
 .idea/
 .DS_Store

@@ -1,54 +1,35 @@
-under 
+Under 
+the backend 
+directory, create a a whole file named rapport.txt that contains instructions to generate a development mockup report and resume description for the project.
 
-backend
-, create a whole application using  django and sqlite for renting events materials and objects 
+The file should describe how to present a web application for event materials rental, developed using Django and SQLite.
 
-the user can :
-- create account (requires id verification)
-- login if already signed up
-- publish items 
-- search items
-- rent items
-- send messages
-- leave reviews and rating
+The content should include:
 
-the owner can :
-- add / edit / delete listings
-- accept or refuse requests
-- manage bookings
+- A clear project overview explaining the goal of the platform (renting event materials and equipment).
+- A structured description of user features (account creation with ID verification, login ,  search, renting , messaging,reviews and ratings).
+- A section describing owner functionalities (publishing listings , managing items, handling requests  , and bookings).
+- A section for admin responsibilities (user management,content moderation,reports handling, and system monitoring).
+- A technical part explaining (2 concepts per page):
+     
+    Use of Django for backend development
+    Use of SQLite3 for data storage
+    Implementation of authentication and security features
+    Logging system for tracking user, owner, and admin activities
+    A description of the payment system, explaining that:
+    Payments are validated internally (no external API yet)
+    Confirmation is required after approval
 
-of course the owner should be verified as well
+- Desires :
 
-the payment system :
-- process payment
-- send confirmations
+    Future integration with APIs like Stripe can be mentioned
 
-Admin can :
-- manage users
-- delete bad content 
-- handle reports
-- monitor system
+- A section about UI/UX design, highlighting:
 
-use the sqlite3 data base to store the necessary data 
-
-integrate all the security features and authentication 
-
-let the user signup with email and password , and must verify his identity card (providing card while registration is highly required)
-
-create a log for the admin  to track all operation , in addition to both user and owner histories 
-
-make a whole functional app, with a beatifaul UI/UX interface and let both users and owner inspect images of the listings
-
-the owner must fill in the material title , description , category and price per day
-
-the owner has the possibility to mark a product as active (listed to rent) or inactive (not available) 
-
-for the payment make it simpler now just checking and validate payment No credit card or payment API needed for the moment (comment the part where we will be implementing the Stripw api)
+    Simple and user-friendly interface
+    Image upload and preview for listings
+    A final part that summarizes the project as a professional experience, suitable for a CV or internship report.
 
 
-i think that's all , if you have any confusions or need an answer , im here to provide answers 
-
-note that the appliocation is events materials
-
-
-before you move on let hear what did you understand or what are the ponit that are blurry for you
+I just need the resume Mockup to Finally edit the content my self
+2 resume versions : French and English
